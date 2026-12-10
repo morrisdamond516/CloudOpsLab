@@ -35,6 +35,26 @@ flowchart LR
   budget --> user
 ```
 
+## Why these services
+
+This version is an account foundation, so each service is the smallest one that does its job. The notes below are the explanation, in the order you can say it.
+
+**IAM user and group.** Daily work should not use the root user. Root can close the account, and its permissions cannot be limited. The IAM user `cloud-engineer` can be limited. The group `CloudEngineers` holds the permissions, so another person gets the same access by joining the group. Attaching the same policies to each user one by one is the version that gets messy as soon as there is a second person.
+
+**S3.** Lab files should outlive the server. Anything stored only on the instance disk is deleted when that server is terminated. The bucket keeps objects after the instance is gone. This lab has no database and no website, so a database or a content-delivery network would add a bill for files that are just objects.
+
+**EC2, size t3.micro.** The exercise was to launch one Linux machine, attach a key pair and a security group, then start and stop it. `t3.micro` is a small burstable size, which is enough for a server with no application on it. A larger size would cost more for the same empty machine. Lambda was the wrong tool because there was no function to run. A load balancer, a private network, and a NAT gateway were the wrong tools because nothing needed to sit behind them.
+
+**Key pair and security group.** The key pair `CloudOpsLabKey` is how SSH logs in. The security group `launch-wizard-1` is the firewall, and it allows SSH. The weak part of this version is that SSH is open to the internet. The tighter rule is one home IP address. The private key stays off GitHub.
+
+**CloudWatch status-check alarm.** The useful question for this server was whether the instance failed its health check. `CloudOpsLab-StatusCheckAlarm` watches that built-in status check. A custom metric would need an agent or an application on the server, and this server has neither. After the instance was started, the alarm moved to OK. It still has no SNS topic, so it records the state and does not email anyone.
+
+**Budget.** `CloudOpsLabBudget` is a $10 alert. A budget tells you when spend crosses a line. It does not turn resources off. That is the right tool for an account whose credits have expired and whose owner wants a warning before a small lab becomes a surprise. The billing console shows what already happened. The budget is what speaks up.
+
+**Stop the instance, then terminate it when the disk should go too.** Stopping ends the compute charge and releases the public address. The 8 GB root volume stays and keeps billing. Terminating deletes the server and that volume. The screenshots and this page are the record, so the running machine is no longer needed for the portfolio.
+
+**Region.** Everything is in `us-east-1` because that is where these resources were created. Copying them to another region would not change the lesson.
+
 ## Screenshots
 
 These were taken on December 9, 2026. The instance was started for the screenshots and stopped again the same night.
